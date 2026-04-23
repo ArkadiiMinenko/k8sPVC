@@ -1,0 +1,8 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: db-prod
+nodes:
+- role: control-plane
+  extraMounts:
+  - hostPath: /Users/sterben/Desktop/k8s test/pvc/backups
+    containerPath: /tmp/k8s-backups

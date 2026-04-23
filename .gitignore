@@ -1,0 +1,4 @@
+*.sql
+backups/
+postgres-secret.yaml
+.DS_Store

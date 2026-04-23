@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-backup-job
+spec:
+  template:
+    spec:
+      containers:
+      - name: backup-tool
+        image: postgres:15
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Starting backup of $PGDATABASE..."
+          pg_dump -h $PGHOST -U $PGUSER -d $PGDATABASE > /backup/db-$(date +%Y-%m-%d-%H%M).sql
+          echo "Backup completed successfully!"
+        env:
+        - name: PGHOST
+          value: "postgres"
+        - name: PGDATABASE
+          value: "telegram_bot"
+        - name: PGUSER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: postgres-user
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: postgres-password
+        volumeMounts:
+        - name: backup-storage
+          mountPath: /backup
+      restartPolicy: OnFailure
+      volumes:
+      - name: backup-storage
+        hostPath:
+          path: /tmp/k8s-backups
